@@ -126,3 +126,9 @@ def test_non_ascii_message_on_a_cp1252_console(in_repo, monkeypatch, capsysbinar
     assert main(["check", "--preset", "nixpkgs", "HEAD~1..HEAD"]) == 1
     fake.flush()
     assert b"AIP001" in fake.buffer.getvalue()
+
+
+def test_default_project_name_inside_a_sentence(in_repo, capsys):
+    in_repo("plain change")
+    assert main(["check", "--preset", "generic", "HEAD~1..HEAD"]) == 0
+    assert capsys.readouterr().out.rstrip().endswith("Meets this project's AI policy.")

@@ -83,7 +83,13 @@ def _cap(text: str) -> str:
     return text[:1].upper() + text[1:]
 
 
-def possessive(name: str) -> str:
+def mid(name: str) -> str:
+    """A project name inside a sentence: "This project" -> "this project"."""
+    return name[:1].lower() + name[1:] if name.startswith(("This ", "The ")) else name
+
+
+def possessive(name: str, inside: bool = False) -> str:
+    name = mid(name) if inside else name
     return f"{name}'" if name.endswith("s") else f"{name}'s"
 
 
@@ -261,7 +267,7 @@ def check_pr(report: Report) -> list[Finding]:
         out.append(Finding(
             "AIP004", "warning", "pull request", CODES["AIP004"],
             f"The description says AI tools were used, but none of the {len(report.commits)} commit(s) "
-            f"has {_a(_q(p.trailer + ':'))} line. If AI output ended up in a commit, {p.project} wants "
+            f"has {_a(_q(p.trailer + ':'))} line. If AI output ended up in a commit, {mid(p.project)} wants "
             f"that commit to say so.{_policy_ref(p)}",
             f"Add {_q(p.trailer_example)} to the commits that contain AI-assisted work. If the tools "
             f"were only used for research or review, you can ignore this warning.",
