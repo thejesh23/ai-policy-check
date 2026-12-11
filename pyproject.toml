@@ -33,3 +33,16 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 aipolicy = ["presets/*.toml"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["aipolicy", "conftest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+addopts = "-p no:cacheprovider"
