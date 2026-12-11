@@ -25,12 +25,13 @@ def headline(r: Report) -> str:
 
 
 def verdict(r: Report) -> str:
+    whose = possessive(r.policy.project, inside=True)
     if r.errors:
-        return (f"{_plural(len(r.errors), 'problem')} must be fixed to meet {possessive(r.policy.project)} AI policy"
+        return (f"{_plural(len(r.errors), 'problem')} must be fixed to meet {whose} AI policy"
                 + (f", plus {_plural(len(r.warnings), 'warning')}." if r.warnings else "."))
     if r.warnings:
-        return f"Meets {possessive(r.policy.project)} AI policy, with {_plural(len(r.warnings), 'warning')} to look at."
-    return f"Meets {possessive(r.policy.project)} AI policy."
+        return f"Meets {whose} AI policy, with {_plural(len(r.warnings), 'warning')} to look at."
+    return f"Meets {whose} AI policy."
 
 
 def _wrap(s: str, first: str, rest: str) -> str:

@@ -90,7 +90,7 @@ def test_github_pull_request_event_without_api(in_repo, tmp_path, monkeypatch, c
     out = capsys.readouterr().out
     assert "::error title=AIP001 commit" in out
     assert "::error title=AIP003 pull request" in out
-    md = summary.read_text()
+    md = summary.read_text(encoding="utf-8")
     assert md.startswith("### ❌ AI contribution policy")
     assert "*How to fix:*" in md
 
@@ -115,3 +115,20 @@ def test_github_push_event_payload_only(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("GITHUB_EVENT_PATH", str(event))
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "s.md"))
     assert main(["check", "--preset", "nixpkgs", "--github"]) == 1
+
+
+def test_non_ascii_message_on_a_cp1252_console(in_repo, monkeypatch, capsysbinary):
+    import io
+    import sys
+    in_repo("fix 🤖 émoji\n\nCo-Authored-By: Claude <noreply@anthropic.com>")
+    fake = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+    monkeypatch.setattr(sys, "stdout", fake)
+    assert main(["check", "--preset", "nixpkgs", "HEAD~1..HEAD"]) == 1
+    fake.flush()
+    assert b"AIP001" in fake.buffer.getvalue()
+
+
+def test_default_project_name_inside_a_sentence(in_repo, capsys):
+    in_repo("plain change")
+    assert main(["check", "--preset", "generic", "HEAD~1..HEAD"]) == 0
+    assert capsys.readouterr().out.rstrip().endswith("Meets this project's AI policy.")

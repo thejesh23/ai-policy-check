@@ -97,8 +97,22 @@ def cmd_commit_msg(args) -> int:
     return _exit_code(r, False)
 
 
+def _safe_stdout(utf8: bool) -> None:
+    """Never crash on a commit message the console cannot show (cp1252 on
+    Windows). GitHub Actions reads workflow commands as UTF-8."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            if utf8:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            else:
+                stream.reconfigure(errors="backslashreplace")
+        except (AttributeError, ValueError):
+            pass
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    _safe_stdout(utf8=getattr(args, "github", False))
     try:
         if args.cmd == "presets":
             print("\n".join(config.preset_names()))
