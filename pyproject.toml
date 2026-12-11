@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-policy-check"
+version = "0.1.0"
+description = "Check commits and pull requests against a project's AI-contribution policy and explain what's missing in plain words."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "Thejesh" }]
+keywords = ["ai", "policy", "git", "trailers", "assisted-by", "github-action"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Software Development :: Version Control :: Git",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.scripts]
+aipolicy = "aipolicy.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/thejesh23/ai-policy-check"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+aipolicy = ["presets/*.toml"]
