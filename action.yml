@@ -1,0 +1,57 @@
+name: AI contribution policy check
+description: Check commit trailers and pull request disclosures against the repository's AI-contribution policy, and explain what's missing in plain words.
+author: Thejesh
+branding:
+  icon: check-square
+  color: blue
+
+inputs:
+  config:
+    description: Policy file. Defaults to .github/ai-policy.toml, ai-policy.toml or .ai-policy.toml in the repository.
+    required: false
+    default: ""
+  preset:
+    description: Built-in policy to use (generic, nixpkgs, llvm), alone or as the base of the config file.
+    required: false
+    default: ""
+  token:
+    description: Token for reading the pull request, its commits and linked issues. No checkout is needed when it is set.
+    required: false
+    default: ${{ github.token }}
+  strict:
+    description: Fail on warnings too.
+    required: false
+    default: "false"
+  python:
+    description: Python 3.11+ interpreter to run with.
+    required: false
+    default: python3
+
+outputs:
+  ok:
+    description: '"true" when no errors were found.'
+    value: ${{ steps.check.outputs.ok }}
+
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}/src
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_PRESET: ${{ inputs.preset }}
+        INPUT_TOKEN: ${{ inputs.token }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        PY: ${{ inputs.python }}
+      run: |
+        args=(check --github)
+        if [ -n "$INPUT_CONFIG" ]; then args+=(--config "$INPUT_CONFIG"); fi
+        if [ -n "$INPUT_PRESET" ]; then args+=(--preset "$INPUT_PRESET"); fi
+        if [ "$INPUT_STRICT" = "true" ]; then args+=(--strict); fi
+        set +e
+        GITHUB_TOKEN="$INPUT_TOKEN" "$PY" -m aipolicy "${args[@]}"
+        status=$?
+        set -e
+        if [ "$status" -eq 0 ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+        exit "$status"

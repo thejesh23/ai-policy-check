@@ -1,0 +1,6 @@
+- id: ai-policy
+  name: AI contribution policy (commit message)
+  description: Check that an AI-assisted commit message carries the trailer your project's AI policy asks for.
+  entry: aipolicy commit-msg
+  language: python
+  stages: [commit-msg]
