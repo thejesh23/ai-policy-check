@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+        include:
+          - { os: macos-26, python: "3.11" }
+          - { os: macos-26, python: "3.15" }
+          - { os: windows-latest, python: "3.11" }
+          - { os: windows-latest, python: "3.15" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install pytest ruff
+      - run: python -m ruff check src tests
+      - run: python -m pytest -q tests
+
+  # The action checks this repository's own pull requests.
+  action:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+      - id: policy
+        uses: ./
+        with:
+          preset: generic
+      - run: test "${{ steps.policy.outputs.ok }}" = "true"
