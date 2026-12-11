@@ -5,7 +5,8 @@ project = "This project"
 [commits]
 trailer = "Assisted-by"
 trailer_required = true
-trailer_pattern = '^(?P<tool>[^(:]+?)\s*[(:]\s*(?P<model>[^)]*\d[^)]*)\)?\s*$'
+# Two names (tool and model), one of them with a version number.
+trailer_pattern = '(?=.*\d)\S+[\s,:;(/+]+\S'
 trailer_describes = "the tool and the model with its version"
 trailer_example = "Assisted-by: Claude Code (claude-opus-4-5)"
 not_accepted = ["Co-authored-by"]

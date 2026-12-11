@@ -5,10 +5,13 @@ policy_url = "https://github.com/NixOS/nixpkgs/blob/master/CONTRIBUTING.md#autom
 [commits]
 trailer = "Assisted-by"
 trailer_required = true
-trailer_pattern = '^(?P<tool>[^(:]+?)\s*[(:]\s*(?P<model>[^)]*\d[^)]*)\)?\s*$'
+# Two names (tool and model), one of them with a version number.
+trailer_pattern = '(?=.*\d)\S+[\s,:;(/+]+\S'
 trailer_describes = "at least the tool name and the primary model name and version"
 trailer_example = "Assisted-by: Claude Code (claude-opus-4-5)"
 not_accepted = ["Co-authored-by"]
+# Hand-written automation needs disclosure, but not in the tool + model form.
+exempt_tools = ["nix-init", "nix-update", "nixpkgs-update", "nixfmt", "treefmt"]
 severity = "error"
 
 [pr]

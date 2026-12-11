@@ -33,13 +33,16 @@ def verdict(r: Report) -> str:
     return f"Meets {possessive(r.policy.project)} AI policy."
 
 
+def _wrap(s: str, first: str, rest: str) -> str:
+    return textwrap.fill(s, 88, break_on_hyphens=False, initial_indent=first, subsequent_indent=rest)
+
+
 def text(r: Report) -> str:
     out = [headline(r), ""]
     for f in r.findings:
         out.append(f"{f.severity.upper()} {f.code} {f.where}: {f.title}")
-        out.extend(textwrap.fill(f.explanation, 88, break_on_hyphens=False, initial_indent="  ", subsequent_indent="  ").split("\n"))
-        out.extend(textwrap.fill("Fix: " + f.fix, 88, break_on_hyphens=False, initial_indent="  ", subsequent_indent="       ")
-                   .split("\n"))
+        out.append(_wrap(f.explanation, "  ", "  "))
+        out.append(_wrap("Fix: " + f.fix, "  ", "       "))
         out.append("")
     for note in r.notes:
         out.append(f"Note: {note}")
@@ -117,6 +120,8 @@ def explain(p: Policy) -> str:
         else:
             lines.append(f"- {_cap(_a(p.trailer))}: line is welcome but not required. When present it should "
                          f"give {p.trailer_describes}, e.g. \"{p.trailer_example}\".")
+    if p.exempt_tools:
+        lines.append(f"- Exempt tools (no AI rules apply): {', '.join(p.exempt_tools)}.")
     if p.disclosure_required and p.disclosure_severity != "off":
         lines.append("- If any commit is AI-assisted, the pull request description must say so too.")
     for ch in p.choices:
@@ -127,7 +132,8 @@ def explain(p: Policy) -> str:
     for fb in p.forbid:
         lines.append(f"- Not allowed in the description: {fb.why}")
     if p.forbid_ai_on_labels:
-        lines.append(f"- No AI tools on issues labelled {' or '.join(chr(34) + x + chr(34) for x in p.forbid_ai_on_labels)}.")
+        labels = " or ".join(f'"{x}"' for x in p.forbid_ai_on_labels)
+        lines.append(f"- No AI tools on issues labelled {labels}.")
     if p.skip_authors:
         lines.append(f"- Exempt authors: {', '.join(p.skip_authors)}.")
     if p.policy_url:

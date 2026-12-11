@@ -65,6 +65,7 @@ class Policy:
     trailer_describes: str = "the tool and the model"
     trailer_example: str = "Assisted-by: Claude Code (claude-opus-4-5)"
     not_accepted: list[str] = field(default_factory=lambda: ["Co-authored-by"])
+    exempt_tools: list[str] = field(default_factory=list)
     commit_severity: str = "error"
     # pull request
     disclosure_required: bool = True
@@ -159,7 +160,7 @@ _KNOWN = {
     "": {"project", "policy_url", "commits", "pr", "ai", "preset"},
     "commits": {
         "trailer", "trailer_required", "trailer_pattern", "trailer_describes",
-        "trailer_example", "not_accepted", "severity",
+        "trailer_example", "not_accepted", "exempt_tools", "severity",
     },
     "pr": {
         "disclosure_required", "disclosure_patterns", "severity", "checkbox",
@@ -199,6 +200,7 @@ def _build(data: dict) -> Policy:
     p.trailer_describes = commits.get("trailer_describes", p.trailer_describes)
     p.trailer_example = commits.get("trailer_example", f"{p.trailer}: Claude Code (claude-opus-4-5)")
     p.not_accepted = list(commits.get("not_accepted", p.not_accepted))
+    p.exempt_tools = [t.lower() for t in commits.get("exempt_tools", [])]
     p.commit_severity = _severity(commits.get("severity", "error"), "[commits]")
 
     p.disclosure_required = bool(pr.get("disclosure_required", p.disclosure_required))
