@@ -1,0 +1,24 @@
+# LLVM AI Tool Use Policy, https://llvm.org/docs/AIToolPolicy.html
+project = "LLVM"
+policy_url = "https://llvm.org/docs/AIToolPolicy.html"
+
+[commits]
+# LLVM suggests, but does not require, an Assisted-by trailer.
+trailer = "Assisted-by"
+trailer_required = false
+trailer_pattern = '^\S.*$'
+trailer_describes = "the name of the code assistant"
+trailer_example = "Assisted-by: Claude Code"
+severity = "warning"
+
+[pr]
+# "AI usage must be disclosed (in the PR description for AI-assisted PRs ...)"
+disclosure_required = true
+severity = "error"
+forbid_ai_on_labels = ["good first issue"]
+
+[[pr.forbid]]
+pattern = '(?i)(🤖\s*)?generated (with|by) \[?(claude code|github copilot|copilot|cursor|codex|chatgpt|gemini)'
+why = "LLVM requires pull request descriptions to be written by a person. A \"Generated with ...\" footer says the description was produced by a tool."
+fix = "Rewrite the description in your own words and remove the footer. Say briefly which tool helped and how."
+severity = "error"

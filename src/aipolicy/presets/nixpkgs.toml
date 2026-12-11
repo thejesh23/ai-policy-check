@@ -1,0 +1,27 @@
+# Nixpkgs CONTRIBUTING.md, "Automation/AI policy".
+project = "Nixpkgs"
+policy_url = "https://github.com/NixOS/nixpkgs/blob/master/CONTRIBUTING.md#automationai-policy"
+
+[commits]
+trailer = "Assisted-by"
+trailer_required = true
+trailer_pattern = '^(?P<tool>[^(:]+?)\s*[(:]\s*(?P<model>[^)]*\d[^)]*)\)?\s*$'
+trailer_describes = "at least the tool name and the primary model name and version"
+trailer_example = "Assisted-by: Claude Code (claude-opus-4-5)"
+not_accepted = ["Co-authored-by"]
+severity = "error"
+
+[pr]
+# "Pull request summaries and review comments must be disclosed separately to commits."
+disclosure_required = true
+severity = "error"
+
+[[pr.checkbox]]
+text = "Follows the [automation/AI policy]"
+when = "ai-detected"
+severity = "warning"
+why = "The pull request template asks you to confirm that you followed the automation/AI policy."
+
+[ai]
+# Standard community automation is exempt from the policy.
+skip_authors = ["r-ryantm", "nixpkgs-ci[bot]", "github-actions[bot]", "dependabot[bot]"]

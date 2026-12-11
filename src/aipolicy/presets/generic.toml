@@ -1,0 +1,16 @@
+# A sensible starting point for a project that asks for an Assisted-by trailer
+# on AI-assisted commits and a short note in the pull request.
+project = "This project"
+
+[commits]
+trailer = "Assisted-by"
+trailer_required = true
+trailer_pattern = '^(?P<tool>[^(:]+?)\s*[(:]\s*(?P<model>[^)]*\d[^)]*)\)?\s*$'
+trailer_describes = "the tool and the model with its version"
+trailer_example = "Assisted-by: Claude Code (claude-opus-4-5)"
+not_accepted = ["Co-authored-by"]
+severity = "error"
+
+[pr]
+disclosure_required = true
+severity = "error"
