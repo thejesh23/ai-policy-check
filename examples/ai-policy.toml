@@ -1,0 +1,37 @@
+# .github/ai-policy.toml — a policy that asks every pull request to answer
+# "did you use AI?" and asks AI-assisted commits for an Assisted-by trailer.
+preset = "generic"
+project = "Example"
+policy_url = "https://example.org/CONTRIBUTING.md#ai-policy"
+
+[commits]
+trailer = "Assisted-by"
+trailer_example = "Assisted-by: Claude Code (claude-opus-4-5)"
+# Deterministic tools that need no tool + model trailer.
+exempt_tools = ["renovate", "dependabot"]
+
+[pr]
+disclosure_required = true
+
+# Exactly one of these must be ticked in the pull request template.
+[[pr.choice]]
+options = ["I did not use AI tools", "I used AI tools and reviewed every line"]
+ai_option = "I used AI tools and reviewed every line"
+why = "The answer helps reviewers decide how to review."
+
+# Must be ticked whenever AI use shows up.
+[[pr.checkbox]]
+text = "I can explain every change in my own words"
+when = "ai-detected"
+severity = "warning"
+
+# Things that must not appear in the description.
+[[pr.forbid]]
+pattern = '(?i)generated (with|by) \[?claude code'
+why = "Descriptions should be written by the contributor."
+fix = "Rewrite the description in your own words and drop the footer."
+
+[ai]
+# Extra AI identities (matched against "Name <email>") and footers.
+identities = ['@agents\.example\.org>']
+skip_authors = ["renovate[bot]", "dependabot[bot]"]

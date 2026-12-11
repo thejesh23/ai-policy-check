@@ -185,6 +185,8 @@ def disclosure_text(body: str, p: Policy) -> str:
     ]
     keep = []
     for line in _strip_template(body).split("\n"):
+        if re.match(r"\s{0,3}#{1,6}\s", line):
+            continue  # headings are template structure ("## AI use"), not a disclosure
         m = _CHECKBOX.match(line)
         if m:
             label = m.group(2)
