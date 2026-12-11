@@ -19,11 +19,12 @@ from .trailers import Message, Trailer
 # Kept to identities that only AI tools use, so a person called Claude or
 # Devin is not mistaken for a bot.
 KNOWN_IDENTITIES: list[tuple[str, re.Pattern[str]]] = [
-    ("Claude", re.compile(r"(?i)@anthropic\.com>|^claude\[bot\]|^claude code\b")),
+    ("Claude", re.compile(r"(?i)noreply@anthropic\.com|^claude\[bot\]|^claude code\b")),
     ("GitHub Copilot", re.compile(
         r"(?i)\+copilot@users\.noreply\.github\.com|^copilot(-swe-agent)?(\[bot\])?\b(?! [a-z])|^github copilot\b")),
     ("Cursor", re.compile(r"(?i)cursoragent@cursor\.com|^cursor agent\b|^cursor\[bot\]")),
-    ("OpenAI Codex", re.compile(r"(?i)@openai\.com>|^chatgpt-codex-connector|^(openai )?codex( cli)?\s*(<|$|\[bot\])")),
+    ("OpenAI Codex", re.compile(
+        r"(?i)noreply@openai\.com|^chatgpt-codex-connector|^(openai )?codex( cli)?\s*(<|$|\[bot\])")),
     ("Gemini", re.compile(r"(?i)^gemini-code-assist|^gemini( cli| code assist)?\s*(<|$)|gemini-cli@google\.com")),
     ("Aider", re.compile(r"(?i)noreply@aider\.chat|\(aider\)|^aider\b")),
     ("Devin", re.compile(r"(?i)devin-ai-integration")),
@@ -34,11 +35,11 @@ KNOWN_IDENTITIES: list[tuple[str, re.Pattern[str]]] = [
 ]
 
 KNOWN_FOOTERS: list[tuple[str, re.Pattern[str]]] = [
-    ("Claude", re.compile(r"(?im)^\W*generated (with|by) \[?claude( code)?\b")),
-    ("GitHub Copilot", re.compile(r"(?im)^\W*generated (with|by) \[?(github )?copilot\b")),
-    ("Cursor", re.compile(r"(?im)^\W*generated (with|by) \[?cursor\b")),
-    ("OpenAI Codex", re.compile(r"(?im)^\W*generated (with|by) \[?(openai )?(codex|chatgpt)\b")),
-    ("Gemini", re.compile(r"(?im)^\W*generated (with|by) \[?gemini\b")),
+    ("Claude", re.compile(r"(?im)^[^\w\n]*generated (with|by) \[?claude( code)?\b")),
+    ("GitHub Copilot", re.compile(r"(?im)^[^\w\n]*generated (with|by) \[?(github )?copilot\b")),
+    ("Cursor", re.compile(r"(?im)^[^\w\n]*generated (with|by) \[?cursor\b")),
+    ("OpenAI Codex", re.compile(r"(?im)^[^\w\n]*generated (with|by) \[?(openai )?(codex|chatgpt)\b")),
+    ("Gemini", re.compile(r"(?im)^[^\w\n]*generated (with|by) \[?gemini\b")),
     ("Aider", re.compile(r"(?i)^aider: ")),
 ]
 
@@ -90,6 +91,8 @@ def detect(commit: Commit, policy: Policy) -> list[Signal]:
     found: list[Signal] = []
     for t in msg.trailers:
         if t.is_(policy.trailer):
+            if any(t.value.lower().startswith(x) for x in policy.exempt_tools):
+                continue  # deterministic tooling the policy exempts
             found.append(Signal("policy-trailer", t.value or "an AI tool", t.line, t))
         elif t.key.lower() in TRAILERS_THAT_NAME_PEOPLE or t.key.lower().endswith("-by"):
             tool = identify(t.value, policy)
@@ -108,6 +111,6 @@ def detect(commit: Commit, policy: Policy) -> list[Signal]:
     for kind, who in (("author", commit.author), ("author", commit.login), ("committer", commit.committer)):
         if who:
             tool = identify(who, policy)
-            if tool and not any(s.kind == kind for s in found):
+            if tool and not any(s.kind in ("author", "committer") and s.tool == tool for s in found):
                 found.append(Signal(kind, tool, who))
     return found
