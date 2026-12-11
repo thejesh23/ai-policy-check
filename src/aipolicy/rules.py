@@ -178,15 +178,26 @@ def _find_box(boxes: list[tuple[bool, str]], text: str) -> list[tuple[bool, str]
 def disclosure_text(body: str, p: Policy) -> str:
     """The parts of the description a person wrote: no comments, no unticked
     boxes, no boilerplate checkbox labels from the policy."""
-    template_texts = [c.text for c in p.checkboxes] + [o for ch in p.choices for o in ch.options]
+    template = [
+        # the label, then an optional inline link target: "[policy](https://...)"
+        re.compile(r"\s+".join(map(re.escape, t.split())) + r"(\([^)\s]*\))?", re.I)
+        for t in [c.text for c in p.checkboxes] + [o for ch in p.choices for o in ch.options]
+    ]
     keep = []
     for line in _strip_template(body).split("\n"):
         m = _CHECKBOX.match(line)
         if m:
             label = m.group(2)
-            if m.group(1) == " ":
+            rest = label
+            for pat in template:
+                rest = pat.sub(" ", rest)
+            if rest != label:
+                # Keep what the author added after a template label, e.g.
+                # "Follows the [AI policy] (assisted by Cursor for the bump)".
+                if re.search(r"\w{2,}", rest):
+                    keep.append(rest.strip())
                 continue
-            if any(" ".join(t.lower().split()) in " ".join(label.lower().split()) for t in template_texts):
+            if m.group(1) == " ":
                 continue
         keep.append(line)
     return "\n".join(keep)
@@ -205,10 +216,9 @@ def check_pr(report: Report) -> list[Finding]:
     for ch in p.choices:
         ticked = [o for o in ch.options if any(t for t, _ in _find_box(boxes, o))]
         present = [o for o in ch.options if _find_box(boxes, o)]
-        if ch.ai_option and ch.ai_option in ticked:
-            says_ai = True
         if len(ticked) == 1:
             answered = True
+            says_ai = says_ai or ticked[0] == ch.ai_option
             continue
         if ch.severity == "off":
             continue

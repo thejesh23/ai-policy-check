@@ -111,6 +111,15 @@ def test_disclosure_in_own_words_passes(nixpkgs):
     assert codes(run(nixpkgs, [make_commit(GOOD)], PullRequest(body))) == []
 
 
+def test_disclosure_written_into_the_checkbox_line(nixpkgs):
+    # Seen on NixOS/nixpkgs#599567.
+    body = ("- [x] Follows the [automation/AI policy](https://github.com/NixOS/nixpkgs/blob/master/"
+            "CONTRIBUTING.md#automationai-policy) (draft; assisted by Cursor for the version/hash bump).\n")
+    assert codes(run(nixpkgs, [make_commit(GOOD)], PullRequest(body))) == []
+    bare = "- [x] Follows the [automation/AI policy](https://example.org/policy).\n"
+    assert codes(run(nixpkgs, [make_commit(GOOD)], PullRequest(bare))) == ["AIP003"]
+
+
 def test_checkbox_only_matters_when_ai_is_used(nixpkgs):
     r = run(nixpkgs, [make_commit("plain change")], PullRequest(NIX_TEMPLATE.format(box=" ")))
     assert codes(r) == []
