@@ -44,6 +44,7 @@ jobs:
           preset: nixpkgs              # or generic, llvm, or leave out and add .github/ai-policy.toml
 ```
 
+`@v0` follows the latest 0.x release; pin `@v0.1.0` or a commit SHA for a fixed version.
 Each finding becomes an annotation, and the job summary lists them with fixes. Inputs:
 `config`, `preset`, `token` (default `github.token`), `strict` (fail on warnings), `python`.
 Output: `ok`.

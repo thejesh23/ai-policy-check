@@ -34,3 +34,12 @@ def test_example_policy_and_template():
 
 def test_example_workflow_mentions_edited():
     assert "edited" in (EXAMPLES / "workflow.yml").read_text()
+
+
+def test_versions_match():
+    import tomllib
+
+    import aipolicy
+    meta = tomllib.loads((EXAMPLES.parent / "pyproject.toml").read_text(encoding="utf-8"))
+    assert meta["project"]["version"] == aipolicy.__version__
+    assert f"## {aipolicy.__version__} " in (EXAMPLES.parent / "CHANGELOG.md").read_text(encoding="utf-8")
